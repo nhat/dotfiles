@@ -69,7 +69,11 @@ require("fleet_toggle")
 
 dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({
   projects = {
-    { project = "INTLM", board = 7566 },
+    {
+      project = "INTLM",
+      board = 7566,
+      jql = "filter = 168632 AND (sprint in openSprints() OR (statusCategory = Done AND resolved >= -7d)) ORDER BY Rank ASC",
+    },
     { project = "JUSTDE" },
   },
 })
