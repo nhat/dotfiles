@@ -65,30 +65,36 @@ rex.bind("ctrl+shift+]", "client.tab.move.forward")
 rex.bind("cmd+d", "pane.split.auto")
 rex.unbind("cmd+shift+d")
 
-local function bind_scroll(key, action, args)
-  rex.bind(key, function(ctx)
-    if not ctx.block_id then return false end
-    local process = rex.block.call("com.superlogical.terminal", "process", {
-      block_id = ctx.block_id,
-    })
-    local foreground = process and process.foreground or {}
-    if foreground.argv0 == "claude" then return false end
-    local result, err = rex.call("client.action", {
-      action = action,
-      args = args,
-      session_id = ctx.session_id,
-      block_id = ctx.block_id,
-      origin = "key",
-    })
-    if not result then error(err, 0) end
-    return true
-  end)
+local function bind_scroll(key, name, seq, action, args)
+  rex.action {
+    name = name,
+    title = name,
+    repeats = true,
+    run = function(ctx)
+      if not ctx.block_id then return false end
+      local process = rex.block.call("com.superlogical.terminal", "process", {
+        block_id = ctx.block_id,
+      })
+      local foreground = process and process.foreground or {}
+      if foreground.argv0 == "claude" then
+        local result, err = rex.block.call("com.superlogical.terminal", "write", {
+          block_id = ctx.block_id,
+          data = seq,
+        })
+        if not result then error(err, 0) end
+      else
+        rex.client.queue(action, args)
+      end
+      return true
+    end,
+  }
+  rex.bind(key, name)
 end
 
-bind_scroll("alt+up", "client.scroll.lines", { count = -1 })
-bind_scroll("alt+down", "client.scroll.lines", { count = 1 })
-bind_scroll("shift+alt+up", "client.scroll.top")
-bind_scroll("shift+alt+down", "client.scroll.bottom")
+bind_scroll("alt+up", "scroll_line_up", "\27[1;3A", "client.scroll.lines", { count = -1 })
+bind_scroll("alt+down", "scroll_line_down", "\27[1;3B", "client.scroll.lines", { count = 1 })
+bind_scroll("shift+alt+up", "scroll_top", "\27[1;4A", "client.scroll.top")
+bind_scroll("shift+alt+down", "scroll_bottom", "\27[1;4B", "client.scroll.bottom")
 
 require("fleet_toggle")
 
