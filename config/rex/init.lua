@@ -65,6 +65,31 @@ rex.bind("ctrl+shift+]", "client.tab.move.forward")
 rex.bind("cmd+d", "pane.split.auto")
 rex.unbind("cmd+shift+d")
 
+local function bind_scroll(key, action, args)
+  rex.bind(key, function(ctx)
+    if not ctx.block_id then return false end
+    local process = rex.block.call("com.superlogical.terminal", "process", {
+      block_id = ctx.block_id,
+    })
+    local foreground = process and process.foreground or {}
+    if foreground.argv0 == "claude" then return false end
+    local result, err = rex.call("client.action", {
+      action = action,
+      args = args,
+      session_id = ctx.session_id,
+      block_id = ctx.block_id,
+      origin = "key",
+    })
+    if not result then error(err, 0) end
+    return true
+  end)
+end
+
+bind_scroll("alt+up", "client.scroll.lines", { count = -1 })
+bind_scroll("alt+down", "client.scroll.lines", { count = 1 })
+bind_scroll("shift+alt+up", "client.scroll.top")
+bind_scroll("shift+alt+down", "client.scroll.bottom")
+
 require("fleet_toggle")
 
 dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({
