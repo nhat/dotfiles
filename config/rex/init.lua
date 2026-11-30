@@ -67,4 +67,9 @@ rex.unbind("cmd+shift+d")
 
 require("fleet_toggle")
 
-dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({})
+dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({
+  projects = {
+    { project = "INTLM" },
+    { project = "JUSTDE" },
+  },
+})
