@@ -66,3 +66,5 @@ rex.bind("cmd+d", "pane.split.auto")
 rex.unbind("cmd+shift+d")
 
 require("fleet_toggle")
+
+dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({})
