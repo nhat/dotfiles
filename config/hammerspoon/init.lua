@@ -56,3 +56,5 @@ hs.hotkey.bind({"ctrl", "alt", "cmd"}, "b", function()
     previousApp = nil
   end
 end)
+
+local ok, err = pcall(dofile, os.getenv("HOME") .. "/.claude/assistant/tools/hammerspoon/assistant-vpn.lua"); if not ok then print("assistant-vpn module failed: " .. tostring(err)) end
