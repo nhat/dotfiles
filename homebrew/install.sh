@@ -17,7 +17,6 @@ packages=(
   zsh
   jq
   curl
-  grc
   trash
   git
   git-delta

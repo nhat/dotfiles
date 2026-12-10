@@ -1,4 +1,3 @@
-# grc overides for ls
 # `brew install coreutils`
 if (( $+commands[gls] )); then
   alias ls='gls -F --color --group-directories-first'
@@ -6,6 +5,8 @@ if (( $+commands[gls] )); then
   alias ll='gls -lh --color --group-directories-first'
   alias la='gls -A --color --group-directories-first'
 fi
+
+alias diff='diff --color=auto'
 
 alias reload!='exec zsh'
 alias -g ...='../..'
