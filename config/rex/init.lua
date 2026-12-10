@@ -101,6 +101,7 @@ require("fleet_toggle")
 dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({
   agent = "claude",
   agent_layout = "tab",
+  github_host = "github.corp.ebay.com",
   repo = "~/Developer/tmp",
   repos = "~/Developer/eBay/src",
   prompt = 'Work on Jira ticket {key}: "{summary}"\n\n'
