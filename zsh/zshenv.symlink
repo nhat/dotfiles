@@ -30,3 +30,5 @@ export PI_SKIP_VERSION_CHECK=1
 # To update: run `/usr/libexec/java_home -v 17` and replace the path below
 export JAVA_HOME="/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home"
 
+# Local Vercel Board served by the com.nnguyen2.board-serve LaunchAgent
+export BOARD_URL=http://127.0.0.1:4100/api/board

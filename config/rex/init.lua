@@ -120,3 +120,8 @@ dofile(os.getenv("HOME") .. "/Developer/private/src/rex-obsidian/init.lua").setu
   vaults = { { name = "llm-wiki", path = "~/Developer/data/llm-wiki" } },
   editor = { "nvim" },
 })
+
+-- >>> board-tui >>>
+-- Managed by `board-tui rex install`; `board-tui rex uninstall` removes it.
+dofile("/opt/homebrew/lib/node_modules/board-tui/lua/board.lua").setup({ bin = { "/opt/homebrew/bin/node", "/opt/homebrew/lib/node_modules/board-tui/bin/board-tui.js", "--url", "http://127.0.0.1:4100/api/board" } })
+-- <<< board-tui <<<
