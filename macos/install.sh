@@ -72,6 +72,12 @@ cp "$DOTFILES_ROOT/macos/com.nnguyen2.tmux-server.plist" "$HOME/Library/LaunchAg
 launchctl bootout "gui/$(id -u)/com.nnguyen2.tmux-server" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.nnguyen2.tmux-server.plist"
 
+# Serve the local Vercel Board (vb serve) at http://127.0.0.1:4100 for board-tui and agents
+echo "Installing Board server LaunchAgent..."
+cp "$DOTFILES_ROOT/macos/com.nnguyen2.board-serve.plist" "$HOME/Library/LaunchAgents/"
+launchctl bootout "gui/$(id -u)/com.nnguyen2.board-serve" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.nnguyen2.board-serve.plist"
+
 # Allow apps downloaded from anywhere
 echo "Allowing apps downloaded from anywhere..."
 sudo spctl --master-disable

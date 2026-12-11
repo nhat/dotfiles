@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.nnguyen2.board-serve</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/vb</string>
+		<string>serve</string>
+		<string>--dir</string>
+		<string>/Users/nnguyen2/.board</string>
+		<string>--no-open</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+		<key>HOME</key>
+		<string>/Users/nnguyen2</string>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>/Users/nnguyen2</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>StandardOutPath</key>
+	<string>/tmp/board-serve.log</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/board-serve.log</string>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+</dict>
+</plist>
