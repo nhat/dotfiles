@@ -115,3 +115,8 @@ dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/in
     { project = "JUSTDE" },
   },
 })
+
+dofile(os.getenv("HOME") .. "/Developer/private/src/rex-obsidian/init.lua").setup({
+  vaults = { { name = "llm-wiki", path = "~/Developer/data/llm-wiki" } },
+  editor = { "nvim" },
+})
