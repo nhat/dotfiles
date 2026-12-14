@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == "Dark" ]]; then
+  theme="delta-dark"
+else
+  theme="delta-light"
+fi
+cmd=$1
+shift
+exec hunk "$cmd" --theme "$theme" "$@"

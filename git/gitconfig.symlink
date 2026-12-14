@@ -20,7 +20,7 @@
 [core]
     excludesfile = ~/.gitignore
     editor = $EDITOR
-    pager = hunk pager
+    pager = hunk-auto pager
     autocrlf = input
 [apply]
     whitespace = nowarn

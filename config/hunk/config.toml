@@ -1,0 +1,13 @@
+theme = "delta-dark"
+
+[themes.delta-light]
+base = "github-light-default"
+label = "Delta Light"
+addedBg = "#d0ffd0"
+removedBg = "#ffd0d0"
+
+[themes.delta-dark]
+base = "one-dark-pro"
+label = "Delta Dark"
+addedBg = "#1a3a1a"
+removedBg = "#4a1a1a"
