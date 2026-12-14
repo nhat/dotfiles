@@ -16,8 +16,10 @@ let s:rex_flags = ['--autostart=false', '--timeout', '2s']
 let s:helper_script = join([
       \ 'for dir in io.lines() do',
       \ '  if dir:match("^[hjkl]$") then',
-      \ '    pcall(rex.call, "client.action", { session_id = rex.session_id,',
-      \ '      block_id = rex.block_id, action = "hs_pane_navigate", args = { dir = dir } })',
+      \ '    if not rex.call("client.action", { session_id = rex.session_id,',
+      \ '      block_id = rex.block_id, action = "hs_pane_navigate", args = { dir = dir } }) then',
+      \ '      rex.stop(1)',
+      \ '    end',
       \ '  end',
       \ 'end',
       \ ], "\n")
@@ -78,7 +80,8 @@ function! s:TerminalKey(dir) abort
   if &filetype ==# 'fzf'
     return eval('"\<M-' . a:dir . '>"')
   endif
-  return "\<C-\>\<C-n>:call " . expand('<SID>') . "SwitchWindow('" . a:dir . "')\<CR>"
+  return "\<C-\>\<C-n>:call " . expand('<SID>') . "SwitchWindow('" . a:dir . "')"
+        \ . " | if &buftype ==# 'terminal' | startinsert | endif\<CR>"
 endfunction
 
 " Bound in VimEnter so these load after plugins.
@@ -94,7 +97,6 @@ augroup itermNavigatorKeys
     autocmd VimEnter * tnoremap <expr><silent> <M-j> <SID>TerminalKey('j')
     autocmd VimEnter * tnoremap <expr><silent> <M-k> <SID>TerminalKey('k')
     autocmd VimEnter * tnoremap <expr><silent> <M-l> <SID>TerminalKey('l')
-    autocmd VimLeavePre * if s:helper > 0 | call jobstop(s:helper) | endif
   endif
 augroup END
 
