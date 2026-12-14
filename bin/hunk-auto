@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == "Dark" ]]; then
-  theme="delta-dark"
+  theme="github-dark-default"
 else
-  theme="delta-light"
+  theme="github-light-default"
 fi
 cmd=$1
 shift

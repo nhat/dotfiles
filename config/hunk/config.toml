@@ -1,4 +1,4 @@
-theme = "delta-dark"
+theme = "github-dark-default"
 
 [themes.delta-light]
 base = "github-light-default"
