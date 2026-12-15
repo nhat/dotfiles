@@ -70,10 +70,20 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
     ];
   });
 
+  const adds = files.reduce((n, f) => n + f.stats.additions, 0);
+  const dels = files.reduce((n, f) => n + f.stats.deletions, 0);
+
   return (
-    <scrollbox ref={scrollRef} width="100%" height="100%" scrollY={true} focused={false}>
-      {rows}
-    </scrollbox>
+    <box style={{ width: "100%", height: "100%", flexDirection: "column", backgroundColor: theme.panel }}>
+      <box style={{ width: "100%", height: 1, flexDirection: "row", backgroundColor: theme.panel }}>
+        <text fg={theme.accent} bg={theme.panel} content={` Files (${files.length})`} />
+        <text fg={theme.badgeAdded} bg={theme.panel} content={`  +${adds}`} />
+        <text fg={theme.badgeRemoved} bg={theme.panel} content={` -${dels}`} />
+      </box>
+      <scrollbox ref={scrollRef} width="100%" style={{ flexGrow: 1 }} scrollY={true} focused={false}>
+        {rows}
+      </scrollbox>
+    </box>
   );
 }
 
@@ -86,8 +96,8 @@ export default function (hunk: HunkExtensionAPI) {
     id: "bottom-files",
     title: "Files",
     placement: "bottom",
-    height: { preferred: 8, min: 3, max: 15 },
-    preferredSize: ({ files }) => files.length + layout(files).filter((row) => row.header).length,
+    height: { preferred: 8, min: 3, max: 16 },
+    preferredSize: ({ files }) => 1 + files.length + layout(files).filter((row) => row.header).length,
     replaces: "hunk:files",
     component: BottomFiles,
   });
