@@ -5,7 +5,7 @@ file_gap = 2
 [themes.gh-light]
 base = "github-light"
 label = "GitHub Light (quiet)"
-border = "#a0a4a8"
+border = "#fafafa"
 panelAlt = "#f8f8f9"
 background = "#fafafa"
 panel = "#fafafa"
@@ -17,7 +17,7 @@ accentMuted = "#c8c8c8"
 [themes.gh-dark]
 base = "github-dark"
 label = "GitHub Dark (quiet)"
-border = "#6e7681"
+border = "#282c34"
 panelAlt = "#2b3036"
 background = "#282c34"
 panel = "#282c34"
