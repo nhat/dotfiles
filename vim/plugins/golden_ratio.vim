@@ -34,7 +34,7 @@ function! s:ColumnRows(tiled) abort
   let l:rows = 0
   for l:id in a:tiled
     let l:start = win_screenpos(l:id)[1]
-    if l:start <= l:col && l:col <= l:start + winwidth(l:id)
+    if l:start <= l:col && l:col < l:start + winwidth(l:id)
       let l:rows += winheight(l:id)
     endif
   endfor
@@ -43,7 +43,9 @@ endfunction
 
 function! s:PopupVisible(windows) abort
   return len(filter(copy(a:windows), {_, id -> win_gettype(id) ==# 'popup'
-        \ && !get(nvim_win_get_config(id), 'hide', 0)})) > 0
+        \ && !get(nvim_win_get_config(id), 'hide', 0)
+        \ && nvim_win_get_position(id)[0] < &lines
+        \ && nvim_win_get_position(id)[1] < &columns})) > 0
 endfunction
 
 function! s:Apply() abort
