@@ -6,8 +6,8 @@ let s:ratio = 0.618
 let s:flag = expand('~/.config/rex/golden_ratio.disabled')
 let s:excluded_filetypes = ['fugitive', 'qf', 'help', 'oil', 'fzf']
 let s:pending = get(s:, 'pending', 0)
-let s:steps = 5
-let s:step_ms = 10
+let s:steps = 8
+let s:step_ms = 8
 let s:generation = get(s:, 'generation', 0)
 
 function! s:Eligible(winid) abort
