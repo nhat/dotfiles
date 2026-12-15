@@ -1,11 +1,11 @@
-if !has('timers') || !exists('*win_gettype')
+if !has('timers') || !exists('*win_gettype') || !exists('*state')
   finish
 endif
 
 let s:ratio = 0.618
 let s:flag = expand('~/.config/rex/golden_ratio.disabled')
 let s:excluded_filetypes = ['fugitive', 'qf', 'help', 'oil', 'fzf']
-let s:eligible_buftypes = ['', 'terminal']
+let s:retries = 20
 let s:timer = get(s:, 'timer', -1)
 
 function! s:Eligible(winid) abort
@@ -13,57 +13,71 @@ function! s:Eligible(winid) abort
     return 0
   endif
   let l:buf = winbufnr(a:winid)
-  return index(s:eligible_buftypes, getbufvar(l:buf, '&buftype')) >= 0
+  return getbufvar(l:buf, '&buftype') ==# ''
+        \ && bufname(l:buf) !~# '^oil://'
         \ && index(s:excluded_filetypes, getbufvar(l:buf, '&filetype')) < 0
 endfunction
 
-function! s:Overlaps(start, size, other_start, other_size) abort
-  return a:start < a:other_start + a:other_size && a:other_start < a:start + a:size
+function! s:Tiled() abort
+  return filter(gettabinfo(tabpagenr())[0].windows, {_, id -> win_gettype(id) !=# 'popup'})
 endfunction
 
-function! s:TouchesExcluded(winid, axis) abort
+function! s:SliceTotal(winid, axis) abort
   let [l:row, l:col] = win_screenpos(a:winid)
-  for l:other in gettabinfo(tabpagenr())[0].windows
-    if l:other == a:winid || win_gettype(l:other) ==# 'popup' || s:Eligible(l:other)
-      continue
-    endif
-    let [l:other_row, l:other_col] = win_screenpos(l:other)
-    if a:axis ==# 'height'
-          \ && s:Overlaps(l:col, winwidth(a:winid), l:other_col, winwidth(l:other))
-      return 1
-    endif
-    if a:axis ==# 'width'
-          \ && s:Overlaps(l:row, winheight(a:winid), l:other_row, winheight(l:other))
-      return 1
+  let l:total = 0
+  for l:id in s:Tiled()
+    let [l:r, l:c] = win_screenpos(l:id)
+    if a:axis ==# 'width' && l:r <= l:row && l:row < l:r + winheight(l:id) + 1
+      let l:total += winwidth(l:id)
+    elseif a:axis ==# 'height' && l:c <= l:col && l:col < l:c + winwidth(l:id)
+      let l:total += winheight(l:id)
     endif
   endfor
-  return 0
+  return l:total
 endfunction
 
-function! s:Apply() abort
+function! s:ExcludedSizes() abort
+  return map(filter(s:Tiled(), {_, id -> !s:Eligible(id)}),
+        \ {_, id -> [id, winwidth(id), winheight(id)]})
+endfunction
+
+function! s:Resize(winid, axis) abort
+  let l:target = max([1, float2nr(s:SliceTotal(a:winid, a:axis) * s:ratio)])
+  let l:restore = winrestcmd()
+  let l:before = s:ExcludedSizes()
+  execute (a:axis ==# 'width' ? 'vertical resize' : 'resize') l:target
+  if s:ExcludedSizes() != l:before
+    execute l:restore
+  endif
+endfunction
+
+function! s:Apply(retries) abort
   let s:timer = -1
+  if state('x') !=# '' && a:retries > 0
+    call s:Schedule(a:retries - 1)
+    return
+  endif
   let l:winid = win_getid()
-  if filereadable(s:flag) || !s:Eligible(l:winid)
+  if !empty(getftype(s:flag)) || !s:Eligible(l:winid)
     return
   endif
   try
-    if (winnr('h') != winnr() || winnr('l') != winnr())
-          \ && !s:TouchesExcluded(l:winid, 'width')
-      execute 'vertical resize' max([1, float2nr(&columns * s:ratio)])
+    if winnr('h') != winnr() || winnr('l') != winnr()
+      call s:Resize(l:winid, 'width')
     endif
-    if (winnr('k') != winnr() || winnr('j') != winnr())
-          \ && !s:TouchesExcluded(l:winid, 'height')
-      execute 'resize' max([1, float2nr((&lines - &cmdheight) * s:ratio)])
+    if winnr('k') != winnr() || winnr('j') != winnr()
+      call s:Resize(l:winid, 'height')
     endif
   catch /^Vim\%((\a\+)\)\=:E\%(11\|523\|565\):/
   endtry
 endfunction
 
-function! s:Schedule() abort
+function! s:Schedule(...) abort
   if s:timer != -1
     call timer_stop(s:timer)
   endif
-  let s:timer = timer_start(0, {-> s:Apply()})
+  let l:retries = a:0 ? a:1 : s:retries
+  let s:timer = timer_start(a:0 ? 10 : 0, {-> s:Apply(l:retries)})
 endfunction
 
 augroup GoldenRatio
