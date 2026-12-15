@@ -7,8 +7,8 @@ local MINIMUM_RATIO = 0.05
 local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
 local DEBOUNCE_SECONDS = 0.04
-local ANIMATION_STEPS = 5
-local STEP_SECONDS = 0.01
+local ANIMATION_STEPS = 8
+local STEP_SECONDS = 0.008
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
 
 local function is_disabled()
