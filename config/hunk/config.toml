@@ -12,6 +12,7 @@ panel = "#fafafa"
 contextBg = "#fafafa"
 contextContentBg = "#fafafa"
 lineNumberBg = "#fafafa"
+accentMuted = "#c8c8c8"
 
 [themes.gh-dark]
 base = "github-dark"
@@ -23,6 +24,7 @@ panel = "#282c34"
 contextBg = "#282c34"
 contextContentBg = "#282c34"
 lineNumberBg = "#282c34"
+accentMuted = "#4b5263"
 
 [themes.delta-light]
 base = "github-light-default"
