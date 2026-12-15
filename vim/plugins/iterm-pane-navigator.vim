@@ -63,10 +63,22 @@ endfunction
 " Navigate vim splits; at edge write to file so Hammerspoon switches the iTerm2
 " pane via pathwatcher (~15ms vs ~80ms for spawning shell+hs+IPC).
 " No-op at edges if Hammerspoon is not running; vim split navigation still works.
+let s:opposite = {'h': 'l', 'l': 'h', 'j': 'k', 'k': 'j'}
+let s:last_hop = {}
+
 function! s:SwitchWindow(dir)
-  let l:prev = winnr()
+  let l:prev = win_getid()
+  let l:hop = s:last_hop
+  if get(l:hop, 'to', -1) == l:prev && a:dir ==# s:opposite[l:hop.dir]
+        \ && win_id2win(l:hop.from) > 0
+    call win_gotoid(l:hop.from)
+    let s:last_hop = {'from': l:prev, 'to': l:hop.from, 'dir': a:dir}
+    return
+  endif
   execute 'wincmd ' . a:dir
-  if winnr() == l:prev
+  if win_getid() != l:prev
+    let s:last_hop = {'from': l:prev, 'to': win_getid(), 'dir': a:dir}
+  else
     if !empty($REX_BLOCK)
       call s:RexEdge(a:dir)
     else
