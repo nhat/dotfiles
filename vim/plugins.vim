@@ -408,6 +408,22 @@ endfunction
 
 lua << EOF
 require("nvim-autopairs").setup {}
+require("render-markdown").setup {
+  heading = { enabled = false },
+  paragraph = { enabled = false },
+  code = { enabled = false },
+  dash = { enabled = false },
+  bullet = { enabled = false },
+  checkbox = { enabled = false },
+  quote = { enabled = false },
+  sign = { enabled = false },
+  html = { enabled = false },
+  latex = { enabled = false },
+  yaml = { enabled = false },
+  inline_highlight = { enabled = false },
+  pipe_table = { style = "normal" },
+  link = { enabled = false },
+}
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
