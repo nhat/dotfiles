@@ -63,7 +63,8 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
       >
         <text fg={selected ? theme.accent : theme.muted} bg={bg} content={selected ? "▌" : " "} />
         <text fg={color} bg={bg} content={lead} />
-        <text fg={theme.text} bg={bg} content={name} style={{ flexGrow: 1 }} />
+        <text fg={theme.text} bg={bg} content={name.slice(0, name.lastIndexOf("/") + 1)} />
+        <text fg={theme.text} bg={bg} attributes={TextAttributes.BOLD} content={name.slice(name.lastIndexOf("/") + 1)} style={{ flexGrow: 1 }} />
         <text fg={theme.badgeAdded} bg={bg} content={` +${file.stats.additions}`} style={{ flexShrink: 0 }} />
         <text fg={theme.badgeRemoved} bg={bg} content={` -${file.stats.deletions} `} style={{ flexShrink: 0 }} />
       </box>,
