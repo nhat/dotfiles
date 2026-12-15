@@ -9,7 +9,7 @@ let s:pending = get(s:, 'pending', 0)
 
 function! s:Eligible(winid) abort
   let l:buf = winbufnr(a:winid)
-  return win_gettype(a:winid) ==# ''
+  return index(['', 'preview'], win_gettype(a:winid)) >= 0
         \ && getbufvar(l:buf, '&buftype') ==# ''
         \ && bufname(l:buf) !~# '^oil://'
         \ && index(s:excluded_filetypes, getbufvar(l:buf, '&filetype')) < 0
@@ -29,11 +29,24 @@ function! s:SplitAxes(node, winid) abort
   return v:null
 endfunction
 
-function! s:TextRows() abort
-  let l:tabline = &showtabline == 2 || (&showtabline == 1 && tabpagenr('$') > 1)
-  let l:rows = &lines - &cmdheight - l:tabline - (&laststatus == 3)
-  let l:statusline = &laststatus == 2 || (&laststatus == 1 && winnr('$') > 1)
-  return float2nr(l:rows * s:ratio) - l:statusline
+function! s:ColumnRows(tiled) abort
+  let l:col = win_screenpos(0)[1]
+  let l:rows = 0
+  for l:id in a:tiled
+    let l:start = win_screenpos(l:id)[1]
+    if l:start <= l:col && l:col <= l:start + winwidth(l:id)
+      let l:rows += winheight(l:id)
+    endif
+  endfor
+  return l:rows
+endfunction
+
+function! s:PopupVisible(tiled) abort
+  if exists('*popup_list')
+    return len(filter(popup_list(), {_, id -> popup_getpos(id).visible})) > 0
+  endif
+  return len(filter(copy(a:tiled), {_, id -> win_gettype(id) ==# 'popup'
+        \ && !get(nvim_win_get_config(id), 'hide', 0)})) > 0
 endfunction
 
 function! s:Apply() abort
@@ -45,7 +58,11 @@ function! s:Apply() abort
   if !empty(getftype(s:flag)) || !s:Eligible(l:winid)
     return
   endif
-  let l:tiled = filter(gettabinfo(tabpagenr())[0].windows, {_, id -> win_gettype(id) !=# 'popup'})
+  let l:windows = gettabinfo(tabpagenr())[0].windows
+  if s:PopupVisible(l:windows)
+    return
+  endif
+  let l:tiled = filter(copy(l:windows), {_, id -> win_gettype(id) !=# 'popup'})
   if len(filter(copy(l:tiled), {_, id -> !s:Eligible(id)})) > 0
     return
   endif
@@ -55,10 +72,11 @@ function! s:Apply() abort
   endif
   try
     if has_key(l:axes, 'row')
-      execute 'vertical resize' max([1, float2nr(&columns * s:ratio)])
+      execute 'vertical resize' max([1, float2nr(round(&columns * s:ratio))])
     endif
     if has_key(l:axes, 'col')
-      execute 'resize' max([1, s:TextRows()])
+      let l:delta = max([1, float2nr(round(s:ColumnRows(l:tiled) * s:ratio))]) - winheight(0)
+      execute 'resize' (l:delta >= 0 ? '+' : '') . l:delta
     endif
   catch /^Vim\%((\a\+)\)\=:E\%(11\|523\|565\):/
   endtry
@@ -72,5 +90,5 @@ endfunction
 augroup GoldenRatio
   autocmd!
   autocmd WinEnter,VimResized * call s:Request()
-  autocmd SafeState * call s:Apply()
+  autocmd SafeState * if s:pending | call s:Request() | endif
 augroup END
