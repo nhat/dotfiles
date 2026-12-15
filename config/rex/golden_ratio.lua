@@ -8,8 +8,6 @@ local MINIMUM_RATIO = 0.05
 local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
 local DEBOUNCE_SECONDS = 0.12
-local ANIMATION_SECONDS = 0.12
-local ANIMATION_STEPS = 6
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
 local EXCLUDED_LABELS = { "^fleet$", "^Board$", "^rexdiff$", "^hunk%-" }
 
@@ -182,41 +180,6 @@ local function focused_signature(view)
   return window.window_id .. ":" .. window.focused_block_id
 end
 
-local animation_generation = {}
-
-local function animate(session_id, plan)
-  local generation = (animation_generation[session_id] or 0) + 1
-  animation_generation[session_id] = generation
-
-  local step = 0
-  local function tick()
-    if animation_generation[session_id] ~= generation then
-      return
-    end
-    step = step + 1
-    local t = 1 - (1 - step / ANIMATION_STEPS) ^ 3
-    for _, item in ipairs(plan) do
-      if math.abs(item.current_ratio - item.ratio) >= MINIMUM_DELTA then
-        local ok, err = rex.session.resize_pane{
-          session_id = session_id,
-          direction = item.direction,
-          before_block_id = item.before_block_id,
-          after_block_id = item.after_block_id,
-          ratio = item.current_ratio + (item.ratio - item.current_ratio) * t,
-        }
-        if not ok then
-          rex.log("warn", "golden ratio: " .. tostring(err))
-          return
-        end
-      end
-    end
-    if step < ANIMATION_STEPS then
-      rex.after(ANIMATION_SECONDS / ANIMATION_STEPS, tick)
-    end
-  end
-  tick()
-end
-
 local function apply_to_view(session_id, view)
   local window = active_window(view)
   if not window or window.zoomed_block_id then
@@ -253,7 +216,21 @@ local function apply_to_view(session_id, view)
     return
   end
 
-  animate(session_id, plan)
+  for _, resize in ipairs(plan) do
+    if math.abs(resize.current_ratio - resize.ratio) >= MINIMUM_DELTA then
+      local result, err = rex.session.resize_pane{
+        session_id = session_id,
+        direction = resize.direction,
+        before_block_id = resize.before_block_id,
+        after_block_id = resize.after_block_id,
+        ratio = resize.ratio,
+      }
+      if not result then
+        rex.log("warn", "golden ratio: " .. tostring(err))
+        return
+      end
+    end
+  end
 end
 
 local function run_tests()
@@ -414,5 +391,4 @@ rex.on("session_destroyed", function(_, event)
   pending_timers[session_id] = nil
   last_revision[session_id] = nil
   last_focus[session_id] = nil
-  animation_generation[session_id] = nil
 end)
