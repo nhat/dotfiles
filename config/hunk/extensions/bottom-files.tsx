@@ -19,7 +19,10 @@ function status(file: ExtensionPaneProps["files"][number], theme: ExtensionPaneP
   return ["M", theme.fileModified];
 }
 
-function BottomFiles({ files, selectedFileId, theme, actions }: ExtensionPaneProps) {
+const fit = (text: string, max: number) =>
+  text.length <= max ? text : `…${text.slice(text.length - Math.max(1, max - 1))}`;
+
+function BottomFiles({ files, selectedFileId, theme, actions, width }: ExtensionPaneProps) {
   const scrollRef = useRef<ScrollBoxRenderable | null>(null);
 
   useEffect(() => {
@@ -39,6 +42,9 @@ function BottomFiles({ files, selectedFileId, theme, actions }: ExtensionPanePro
     const selected = file.id === selectedFileId;
     const bg = selected ? theme.panelAlt : theme.panel;
     const [letter, color] = status(file, theme);
+    const lead = `${grouped ? "   " : ""}${letter} `;
+    const stats = ` +${file.stats.additions} -${file.stats.deletions} `;
+    const name = fit(grouped ? file.path.slice(dir.length) : file.path, width - 1 - lead.length - stats.length);
     return [
       header && (
         <box key={`dir-${file.id}`} style={{ width: "100%", height: 1, backgroundColor: theme.panel }}>
@@ -52,10 +58,10 @@ function BottomFiles({ files, selectedFileId, theme, actions }: ExtensionPanePro
         onMouseUp={() => actions.selectFile(file.id)}
       >
         <text fg={selected ? theme.accent : theme.muted} bg={bg} content={selected ? "▌" : " "} />
-        <text fg={color} bg={bg} content={`${grouped ? "   " : ""}${letter} `} />
-        <text fg={theme.text} bg={bg} content={grouped ? file.path.slice(dir.length) : file.path} style={{ flexGrow: 1 }} />
-        <text fg={theme.badgeAdded} bg={bg} content={` +${file.stats.additions}`} />
-        <text fg={theme.badgeRemoved} bg={bg} content={` -${file.stats.deletions} `} />
+        <text fg={color} bg={bg} content={lead} />
+        <text fg={theme.text} bg={bg} content={name} style={{ flexGrow: 1 }} />
+        <text fg={theme.badgeAdded} bg={bg} content={` +${file.stats.additions}`} style={{ flexShrink: 0 }} />
+        <text fg={theme.badgeRemoved} bg={bg} content={` -${file.stats.deletions} `} style={{ flexShrink: 0 }} />
       </box>,
     ];
   });
