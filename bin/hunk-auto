@@ -6,4 +6,4 @@ else
 fi
 cmd=$1
 shift
-exec hunk "$cmd" --theme "$theme" "$@"
+exec hunk "$cmd" --experimental --theme "$theme" "$@"
