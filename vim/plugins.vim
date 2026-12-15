@@ -424,6 +424,22 @@ require("render-markdown").setup {
   pipe_table = { style = "normal" },
   link = { enabled = false },
 }
+local inline_hl = vim.treesitter.query.get_files("markdown_inline", "highlights")[1]
+local inline_src = table.concat(vim.fn.readfile(inline_hl), "\n")
+vim.treesitter.query.set("markdown_inline", "highlights", (inline_src:gsub("%(emphasis_delimiter%)", "", 1)))
+vim.keymap.set("n", "gf", function()
+  local cfile = vim.fn.expand("<cfile>")
+  if cfile:match("^https?://") then
+    vim.ui.open(cfile)
+  else
+    vim.cmd("normal! gf")
+  end
+end, { desc = "Open URL in browser, else file under cursor" })
+local function plain_strong()
+  vim.api.nvim_set_hl(0, "@markup.strong", {})
+end
+plain_strong()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = plain_strong })
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
