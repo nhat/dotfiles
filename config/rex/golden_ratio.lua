@@ -1,7 +1,6 @@
 -- Resize the focused pane to about 61.8% of its window after focus changes.
 -- Run with: rex do ~/.config/rex/golden_ratio.lua --all
 -- Paused while ~/.config/rex/golden_ratio.disabled exists.
--- Panes whose label matches EXCLUDED_LABELS keep their size.
 
 local GOLDEN_RATIO = 0.6180339887498949
 local MINIMUM_RATIO = 0.05
@@ -9,42 +8,9 @@ local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
 local DEBOUNCE_SECONDS = 0.12
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
-local EXCLUDED_LABELS = { "^Board$", "^rexdiff$", "^hunk%-" }
 
 local function is_disabled()
-  local file = io.open(DISABLED_FLAG, "r")
-  if file then
-    file:close()
-    return true
-  end
-  return false
-end
-
-local function label_excluded(label)
-  if type(label) ~= "string" then
-    return false
-  end
-  for _, pattern in ipairs(EXCLUDED_LABELS) do
-    if label:find(pattern) then
-      return true
-    end
-  end
-  return false
-end
-
-local function contains_excluded(node, is_excluded)
-  if not node then
-    return false
-  end
-  if node.block_id then
-    return is_excluded(node.block_id)
-  end
-  local split = node.split
-  if not split then
-    return false
-  end
-  return contains_excluded(split.before, is_excluded)
-    or contains_excluded(split.after, is_excluded)
+  return os.rename(DISABLED_FLAG, DISABLED_FLAG) ~= nil
 end
 
 local function append_path(path, step)
@@ -107,35 +73,20 @@ local function clamp(value, minimum, maximum)
   return value
 end
 
-local function make_plan(layout, focused_block_id, is_excluded)
-  is_excluded = is_excluded or function()
-    return false
-  end
-  if is_excluded(focused_block_id) then
-    return {}
-  end
-
+local function make_plan(layout, focused_block_id)
   local path = find_path(layout, focused_block_id, {})
   if not path or #path == 0 then
     return {}
   end
 
-  local steps = {}
   local crossings = {}
   for _, step in ipairs(path) do
-    local sibling = step.split.after
-    if step.focused_side == "after" then
-      sibling = step.split.before
-    end
-    if not contains_excluded(sibling, is_excluded) then
-      steps[#steps + 1] = step
-      local direction = step.split.direction
-      crossings[direction] = (crossings[direction] or 0) + 1
-    end
+    local direction = step.split.direction
+    crossings[direction] = (crossings[direction] or 0) + 1
   end
 
   local plan = {}
-  for _, step in ipairs(steps) do
+  for _, step in ipairs(path) do
     local split = step.split
     local before_block_id = first_block_id(split.before)
     local after_block_id = first_block_id(split.after)
@@ -202,15 +153,7 @@ local function apply_to_view(session_id, view)
     return
   end
 
-  local labels = {}
-  for _, block in ipairs(tiled_layer.blocks or {}) do
-    labels[block.block_id] = block.label
-  end
-  local function is_excluded(block_id)
-    return label_excluded(labels[block_id])
-  end
-
-  local plan, plan_error = make_plan(tiled_layer.layout, focused_block_id, is_excluded)
+  local plan, plan_error = make_plan(tiled_layer.layout, focused_block_id)
   if not plan then
     rex.log("warn", "golden ratio: " .. plan_error)
     return
@@ -273,27 +216,6 @@ local function run_tests()
   assert(#make_plan(mixed, "missing") == 0)
   assert(#make_plan(pane("alone"), "alone") == 0)
 
-  local labels = { left = "Board", top = "shell", bottom = "hunk-pr-1" }
-  local function excluded(block_id)
-    return label_excluded(labels[block_id])
-  end
-  local skip_plan = assert(make_plan(mixed, "top", excluded))
-  assert(#skip_plan == 0, "both siblings contain excluded panes")
-  assert(#make_plan(mixed, "bottom", excluded) == 0, "focused pane is excluded")
-  labels.left = "shell"
-  local partial_plan = assert(make_plan(mixed, "top", excluded))
-  assert(#partial_plan == 1, "only the split without an excluded sibling")
-  assert(partial_plan[1].direction == "horizontal")
-
-  local nested_labels = { a = "Board" }
-  local nested_skip = assert(make_plan(nested, "b", function(block_id)
-    return label_excluded(nested_labels[block_id])
-  end))
-  assert(#nested_skip == 1, "outer split next to Board is skipped")
-  close(nested_skip[1].ratio, GOLDEN_RATIO)
-  assert(label_excluded("Board") and label_excluded("rexdiff"))
-  assert(not label_excluded("shell") and not label_excluded(nil))
-  assert(not label_excluded("fleet"))
   print("golden_ratio.lua: tests passed")
 end
 
