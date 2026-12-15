@@ -2,7 +2,14 @@ import { useEffect, useRef } from "react";
 import type { ScrollBoxRenderable } from "@opentui/core";
 import type { ExtensionPaneProps, HunkExtensionAPI } from "hunkdiff/extension";
 
-const dirOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
+function commonDir(a?: string, b?: string) {
+  if (!a || !b) return "";
+  const pa = a.split("/");
+  const pb = b.split("/");
+  let i = 0;
+  while (i < pa.length - 1 && i < pb.length - 1 && pa[i] === pb[i]) i++;
+  return pa.slice(0, i).map((s) => `${s}/`).join("");
+}
 
 function status(file: ExtensionPaneProps["files"][number], theme: ExtensionPaneProps["theme"]) {
   if (file.isUntracked) return ["?", theme.fileUntracked];
@@ -19,15 +26,16 @@ function BottomFiles({ files, selectedFileId, theme, actions }: ExtensionPanePro
     if (selectedFileId !== null) scrollRef.current?.scrollChildIntoView(`bf-${selectedFileId}`);
   }, [selectedFileId]);
 
-  const dirCount = new Map<string, number>();
-  for (const file of files) dirCount.set(dirOf(file.path), (dirCount.get(dirOf(file.path)) ?? 0) + 1);
+  const groups = files.map((file, i) => {
+    const prev = commonDir(files[i - 1]?.path, file.path);
+    const next = commonDir(file.path, files[i + 1]?.path);
+    return prev.length >= next.length ? prev : next;
+  });
 
-  let lastDir: string | null = null;
-  const rows = files.flatMap((file) => {
-    const dir = dirOf(file.path);
-    const grouped = (dirCount.get(dir) ?? 0) > 1;
-    const header = grouped && dir !== lastDir;
-    lastDir = grouped ? dir : null;
+  const rows = files.flatMap((file, i) => {
+    const dir = groups[i];
+    const grouped = dir !== "" && (groups[i - 1] === dir || groups[i + 1] === dir);
+    const header = grouped && groups[i - 1] !== dir;
     const selected = file.id === selectedFileId;
     const bg = selected ? theme.panelAlt : theme.panel;
     const [letter, color] = status(file, theme);
