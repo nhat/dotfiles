@@ -409,6 +409,9 @@ endfunction
 lua << EOF
 require("nvim-autopairs").setup {}
 require("render-markdown").setup {
+  render_modes = true,
+  anti_conceal = { disabled_modes = { "n", "c" } },
+  win_options = { concealcursor = { rendered = "nc" } },
   heading = { enabled = false },
   paragraph = { enabled = false },
   code = { enabled = false },
