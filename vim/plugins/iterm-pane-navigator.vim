@@ -79,7 +79,7 @@ function! s:SwitchWindow(dir)
   if win_getid() != l:prev
     let s:last_hop = {'from': l:prev, 'to': win_getid(), 'dir': a:dir}
   else
-    if !empty($REX_BLOCK)
+    if !empty($REX_BLOCK) && !exists('g:neovide')
       call s:RexEdge(a:dir)
     else
       silent! call writefile([a:dir], '/tmp/.hs_nav_request')
