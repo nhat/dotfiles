@@ -27,6 +27,13 @@ hs.hotkey.bind({"alt", "shift"}, "f", function()
   end
 end)
 
+hs.hotkey.bind({"alt", "shift"}, "c", function()
+  local app = hs.application.frontmostApplication()
+  if app then
+    app:selectMenuItem({"Window", "Center"})
+  end
+end)
+
 for key, direction in pairs({h = "Left", l = "Right"}) do
   hs.hotkey.bind({"alt", "shift"}, key, function()
     local app = hs.application.frontmostApplication()
