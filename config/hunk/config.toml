@@ -1,6 +1,7 @@
 theme = "gh-dark"
 menu_bar = false
 file_gap = 2
+transparent_background = true
 
 [themes.gh-light]
 base = "github-light"
