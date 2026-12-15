@@ -6,7 +6,9 @@ local GOLDEN_RATIO = 0.6180339887498949
 local MINIMUM_RATIO = 0.05
 local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
-local DEBOUNCE_SECONDS = 0.12
+local DEBOUNCE_SECONDS = 0.04
+local ANIMATION_STEPS = 3
+local STEP_SECONDS = 0.02
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
 
 local function is_disabled()
@@ -132,6 +134,42 @@ local function focused_signature(view)
   return window.window_id .. ":" .. window.focused_block_id
 end
 
+local function eased(step)
+  return 1 - (1 - step / ANIMATION_STEPS) ^ 3
+end
+
+local animation_generation = {}
+
+local function animate(session_id, moves)
+  local generation = (animation_generation[session_id] or 0) + 1
+  animation_generation[session_id] = generation
+  local step = 0
+  local function tick()
+    if animation_generation[session_id] ~= generation then
+      return
+    end
+    step = step + 1
+    local t = eased(step)
+    for _, move in ipairs(moves) do
+      local result, err = rex.session.resize_pane{
+        session_id = session_id,
+        direction = move.direction,
+        before_block_id = move.before_block_id,
+        after_block_id = move.after_block_id,
+        ratio = move.current_ratio + (move.ratio - move.current_ratio) * t,
+      }
+      if not result then
+        rex.log("warn", "golden ratio: " .. tostring(err))
+        return
+      end
+    end
+    if step < ANIMATION_STEPS then
+      rex.after(STEP_SECONDS, tick)
+    end
+  end
+  tick()
+end
+
 local function apply_to_view(session_id, view)
   local window = active_window(view)
   if not window or window.zoomed_block_id then
@@ -160,20 +198,14 @@ local function apply_to_view(session_id, view)
     return
   end
 
+  local moves = {}
   for _, resize in ipairs(plan) do
     if math.abs(resize.current_ratio - resize.ratio) >= MINIMUM_DELTA then
-      local result, err = rex.session.resize_pane{
-        session_id = session_id,
-        direction = resize.direction,
-        before_block_id = resize.before_block_id,
-        after_block_id = resize.after_block_id,
-        ratio = resize.ratio,
-      }
-      if not result then
-        rex.log("warn", "golden ratio: " .. tostring(err))
-        return
-      end
+      moves[#moves + 1] = resize
     end
+  end
+  if #moves > 0 then
+    animate(session_id, moves)
   end
 end
 
@@ -217,6 +249,8 @@ local function run_tests()
   assert(#make_plan(mixed, "missing") == 0)
   assert(#make_plan(pane("alone"), "alone") == 0)
 
+  close(eased(ANIMATION_STEPS), 1)
+  assert(eased(1) > 0.5, "first step covers most of the move")
   print("golden_ratio.lua: tests passed")
 end
 
@@ -315,4 +349,5 @@ rex.on("session_destroyed", function(_, event)
   pending_timers[session_id] = nil
   last_revision[session_id] = nil
   last_focus[session_id] = nil
+  animation_generation[session_id] = nil
 end)
