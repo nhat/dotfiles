@@ -427,6 +427,14 @@ require("render-markdown").setup {
 local inline_hl = vim.treesitter.query.get_files("markdown_inline", "highlights")[1]
 local inline_src = table.concat(vim.fn.readfile(inline_hl), "\n")
 vim.treesitter.query.set("markdown_inline", "highlights", (inline_src:gsub("%(emphasis_delimiter%)", "", 1)))
+local function markdown_headings()
+  for level, src in ipairs({ "Function", "Statement", "Type", "String", "Keyword", "Keyword" }) do
+    local fg = vim.api.nvim_get_hl(0, { name = src, link = false }).fg
+    vim.api.nvim_set_hl(0, "@markup.heading." .. level .. ".markdown", { fg = fg, bold = true })
+  end
+end
+markdown_headings()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = markdown_headings })
 vim.keymap.set("n", "gf", function()
   local cfile = vim.fn.expand("<cfile>")
   if cfile:match("^https?://") then
