@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { ScrollBoxRenderable } from "@opentui/core";
+import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core";
 import type { ExtensionPaneProps, HunkExtensionAPI } from "hunkdiff/extension";
 
 function commonDir(a?: string, b?: string) {
@@ -76,7 +76,7 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
   return (
     <box style={{ width: "100%", height: "100%", flexDirection: "column", backgroundColor: theme.panel }}>
       <box style={{ width: "100%", height: 1, flexDirection: "row", backgroundColor: theme.panel }}>
-        <text fg={theme.accent} bg={theme.panel} content={` Files (${files.length})`} />
+        <text fg={theme.text} bg={theme.panel} attributes={TextAttributes.BOLD} content={` Files (${files.length})`} />
         <text fg={theme.badgeAdded} bg={theme.panel} content={`  +${adds}`} />
         <text fg={theme.badgeRemoved} bg={theme.panel} content={` -${dels}`} />
       </box>
