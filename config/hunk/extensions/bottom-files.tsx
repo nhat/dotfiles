@@ -80,7 +80,7 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
         <text fg={theme.badgeAdded} bg={theme.panel} content={`  +${adds}`} />
         <text fg={theme.badgeRemoved} bg={theme.panel} content={` -${dels}`} />
       </box>
-      <scrollbox ref={scrollRef} width="100%" style={{ flexGrow: 1 }} scrollY={true} focused={false} verticalScrollbarOptions={{ trackOptions: { backgroundColor: theme.panel, foregroundColor: theme.accentMuted } }}>
+      <scrollbox ref={scrollRef} width="100%" style={{ flexGrow: 1 }} scrollY={true} focused={false} verticalScrollbarOptions={{ visible: false }}>
         {rows}
       </scrollbox>
     </box>
