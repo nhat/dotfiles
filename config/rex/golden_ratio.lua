@@ -120,14 +120,22 @@ local function make_plan(layout, focused_block_id, is_excluded)
     return {}
   end
 
+  local steps = {}
   local crossings = {}
   for _, step in ipairs(path) do
-    local direction = step.split.direction
-    crossings[direction] = (crossings[direction] or 0) + 1
+    local sibling = step.split.after
+    if step.focused_side == "after" then
+      sibling = step.split.before
+    end
+    if not contains_excluded(sibling, is_excluded) then
+      steps[#steps + 1] = step
+      local direction = step.split.direction
+      crossings[direction] = (crossings[direction] or 0) + 1
+    end
   end
 
   local plan = {}
-  for _, step in ipairs(path) do
+  for _, step in ipairs(steps) do
     local split = step.split
     local before_block_id = first_block_id(split.before)
     local after_block_id = first_block_id(split.after)
@@ -141,19 +149,13 @@ local function make_plan(layout, focused_block_id, is_excluded)
       target_ratio = 1 - share
     end
 
-    local sibling = split.after
-    if step.focused_side == "after" then
-      sibling = split.before
-    end
-    if not contains_excluded(sibling, is_excluded) then
-      plan[#plan + 1] = {
-        direction = split.direction,
-        before_block_id = before_block_id,
-        after_block_id = after_block_id,
-        current_ratio = split.ratio,
-        ratio = clamp(target_ratio, MINIMUM_RATIO, MAXIMUM_RATIO),
-      }
-    end
+    plan[#plan + 1] = {
+      direction = split.direction,
+      before_block_id = before_block_id,
+      after_block_id = after_block_id,
+      current_ratio = split.ratio,
+      ratio = clamp(target_ratio, MINIMUM_RATIO, MAXIMUM_RATIO),
+    }
   end
   return plan
 end
@@ -282,6 +284,13 @@ local function run_tests()
   local partial_plan = assert(make_plan(mixed, "top", excluded))
   assert(#partial_plan == 1, "only the split without an excluded sibling")
   assert(partial_plan[1].direction == "horizontal")
+
+  local nested_labels = { a = "fleet" }
+  local nested_skip = assert(make_plan(nested, "b", function(block_id)
+    return label_excluded(nested_labels[block_id])
+  end))
+  assert(#nested_skip == 1, "outer split next to fleet is skipped")
+  close(nested_skip[1].ratio, GOLDEN_RATIO)
   assert(label_excluded("Board") and label_excluded("rexdiff"))
   assert(not label_excluded("shell") and not label_excluded(nil))
   print("golden_ratio.lua: tests passed")
@@ -355,10 +364,10 @@ rex.on("session_view_changed", function(ctx, event)
     if signature == last_focus[session_id] then
       return
     end
-    last_focus[session_id] = signature
     if is_disabled() then
       return
     end
+    last_focus[session_id] = signature
     apply_to_view(session_id, view)
   end)
   pending_timers[session_id] = timer
