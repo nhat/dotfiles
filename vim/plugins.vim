@@ -408,7 +408,6 @@ endfunction
 
 lua << EOF
 require("nvim-autopairs").setup {}
-require("render-markdown").setup {}
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
