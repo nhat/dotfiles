@@ -62,7 +62,8 @@ end)
 require("rexdiff")
 rex.bind("ctrl+shift+[", "client.tab.move.backward")
 rex.bind("ctrl+shift+]", "client.tab.move.forward")
-rex.unbind("cmd+shift+d")
+rex.bind("ctrl+cmd+d", "pane.split", { direction = "right" })
+rex.bind("shift+cmd+d", "pane.split", { direction = "down" })
 
 local function bind_scroll(key, name, seq, action, args)
   rex.action {
