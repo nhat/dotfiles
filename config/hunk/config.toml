@@ -1,4 +1,5 @@
 theme = "github-dark"
+menu_bar = false
 
 [themes.delta-light]
 base = "github-light-default"
