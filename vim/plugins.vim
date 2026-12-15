@@ -435,11 +435,6 @@ vim.keymap.set("n", "gf", function()
     vim.cmd("normal! gf")
   end
 end, { desc = "Open URL in browser, else file under cursor" })
-local function plain_strong()
-  vim.api.nvim_set_hl(0, "@markup.strong", {})
-end
-plain_strong()
-vim.api.nvim_create_autocmd("ColorScheme", { callback = plain_strong })
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
