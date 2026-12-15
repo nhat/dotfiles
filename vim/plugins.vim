@@ -126,11 +126,6 @@ function! s:UpdateSeparatorColor() abort
     endif
     if exists('*lightline#colorscheme')
         runtime! autoload/lightline/colorscheme/one.vim
-        if &background ==# 'dark'
-            let l:bar = [['#9DA5B4', '#474C53', 145, 240]]
-            call extend(g:lightline#colorscheme#one#palette.inactive,
-                  \ {'left': l:bar + l:bar, 'middle': l:bar, 'right': l:bar})
-        endif
         silent! call lightline#colorscheme()
         silent! call lightline#update()
     endif
