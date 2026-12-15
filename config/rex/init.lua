@@ -62,7 +62,6 @@ end)
 require("rexdiff")
 rex.bind("ctrl+shift+[", "client.tab.move.backward")
 rex.bind("ctrl+shift+]", "client.tab.move.forward")
-rex.bind("cmd+d", "pane.split.auto")
 rex.unbind("cmd+shift+d")
 
 local function bind_scroll(key, name, seq, action, args)
