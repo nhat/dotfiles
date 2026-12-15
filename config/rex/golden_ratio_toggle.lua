@@ -1,5 +1,10 @@
 local FLAG = os.getenv("HOME") .. "/.config/rex/golden_ratio.disabled"
 
+local function flag_present()
+  local ok, err = os.rename(FLAG, FLAG)
+  return ok ~= nil or not tostring(err):match(": no such file or directory$")
+end
+
 rex.action{
   name = "golden_ratio_toggle",
   title = "Golden Ratio: Toggle",
@@ -7,14 +12,12 @@ rex.action{
   category = "Golden Ratio",
   keywords = "golden ratio resize focus pane split enable disable",
   run = function()
-    local file = io.open(FLAG, "r")
-    if file then
-      file:close()
+    if flag_present() then
       local ok, err = os.remove(FLAG)
       if not ok then error(err, 0) end
       return "Golden ratio enabled"
     end
-    file = assert(io.open(FLAG, "w"))
+    local file = assert(io.open(FLAG, "w"))
     file:close()
     return "Golden ratio disabled"
   end,
@@ -72,9 +75,7 @@ rex.action{
     if size and rect and rect[3] > 0 and rect[4] > 0 then
       local width = size.columns * size.cell_width_px / rect[3]
       local height = size.rows * size.cell_height_px / rect[4]
-      local disabled = io.open(FLAG, "r")
-      if disabled then
-        disabled:close()
+      if flag_present() then
         width, height = width * rect[3], height * rect[4]
       else
         for _, split_direction in ipairs(find_path(layout, block_id, {}) or {}) do

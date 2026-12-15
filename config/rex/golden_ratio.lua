@@ -10,7 +10,8 @@ local DEBOUNCE_SECONDS = 0.12
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
 
 local function is_disabled()
-  return os.rename(DISABLED_FLAG, DISABLED_FLAG) ~= nil
+  local ok, err = os.rename(DISABLED_FLAG, DISABLED_FLAG)
+  return ok ~= nil or not tostring(err):match(": no such file or directory$")
 end
 
 local function append_path(path, step)
