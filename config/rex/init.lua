@@ -97,6 +97,7 @@ bind_scroll("shift+alt+up", "scroll_top", "\27[1;4A", "client.scroll.top")
 bind_scroll("shift+alt+down", "scroll_bottom", "\27[1;4B", "client.scroll.bottom")
 
 require("fleet_toggle")
+require("golden_ratio_toggle")
 
 dofile(os.getenv("HOME") .. "/Developer/private/src/jira-rex/rex/lua/jira-rex/init.lua").setup({
   agent = "claude",
