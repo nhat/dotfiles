@@ -439,13 +439,17 @@ end
 markdown_headings()
 vim.api.nvim_create_autocmd("ColorScheme", { callback = markdown_headings })
 vim.keymap.set("n", "gf", function()
-  local cfile = vim.fn.expand("<cfile>")
-  if cfile:match("^https?://") then
-    vim.ui.open(cfile)
+  local urls = require("vim.ui")._get_urls()
+  local url = urls[1]
+  if url and url:match("^%a[%w+.-]*://") then
+    vim.ui.open(url)
   else
-    vim.cmd("normal! gf")
+    local ok, err = pcall(vim.cmd, "normal! gf")
+    if not ok then
+      vim.notify(err:gsub("^.-(E%d+:)", "%1"), vim.log.levels.WARN)
+    end
   end
-end, { desc = "Open URL in browser, else file under cursor" })
+end, { desc = "Open link or URL in browser, else file under cursor" })
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
