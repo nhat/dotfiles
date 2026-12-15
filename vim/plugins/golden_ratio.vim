@@ -1,4 +1,4 @@
-if !has('timers') || !exists('*win_gettype') || !exists('*state') || !exists('##SafeState')
+if !has('nvim-0.10')
   finish
 endif
 
@@ -41,11 +41,8 @@ function! s:ColumnRows(tiled) abort
   return l:rows
 endfunction
 
-function! s:PopupVisible(tiled) abort
-  if exists('*popup_list')
-    return len(filter(popup_list(), {_, id -> popup_getpos(id).visible})) > 0
-  endif
-  return len(filter(copy(a:tiled), {_, id -> win_gettype(id) ==# 'popup'
+function! s:PopupVisible(windows) abort
+  return len(filter(copy(a:windows), {_, id -> win_gettype(id) ==# 'popup'
         \ && !get(nvim_win_get_config(id), 'hide', 0)})) > 0
 endfunction
 
