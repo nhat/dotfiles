@@ -1,19 +1,28 @@
 theme = "gh-dark"
 menu_bar = false
 file_gap = 2
-transparent_background = true
 
 [themes.gh-light]
 base = "github-light"
 label = "GitHub Light (quiet)"
 border = "#a0a4a8"
 panelAlt = "#f8f8f9"
+background = "#fafafa"
+panel = "#fafafa"
+contextBg = "#fafafa"
+contextContentBg = "#fafafa"
+lineNumberBg = "#fafafa"
 
 [themes.gh-dark]
 base = "github-dark"
 label = "GitHub Dark (quiet)"
 border = "#6e7681"
 panelAlt = "#2b3036"
+background = "#282c34"
+panel = "#282c34"
+contextBg = "#282c34"
+contextContentBg = "#282c34"
+lineNumberBg = "#282c34"
 
 [themes.delta-light]
 base = "github-light-default"
