@@ -12,7 +12,7 @@ panel = "#fafafa"
 contextBg = "#fafafa"
 contextContentBg = "#fafafa"
 lineNumberBg = "#fafafa"
-accentMuted = "#c8c8c8"
+accentMuted = "#6e7277"
 
 [themes.gh-dark]
 base = "github-dark"
