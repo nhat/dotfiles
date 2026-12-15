@@ -7,8 +7,8 @@ local MINIMUM_RATIO = 0.05
 local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
 local DEBOUNCE_SECONDS = 0.04
-local ANIMATION_STEPS = 3
-local STEP_SECONDS = 0.02
+local ANIMATION_STEPS = 5
+local STEP_SECONDS = 0.01
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
 
 local function is_disabled()
@@ -250,7 +250,7 @@ local function run_tests()
   assert(#make_plan(pane("alone"), "alone") == 0)
 
   close(eased(ANIMATION_STEPS), 1)
-  assert(eased(1) > 0.5, "first step covers most of the move")
+  assert(eased(1) > eased(2) - eased(1), "steps shrink toward the end")
   print("golden_ratio.lua: tests passed")
 end
 
