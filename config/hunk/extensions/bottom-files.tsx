@@ -74,6 +74,10 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
 }
 
 export default function (hunk: HunkExtensionAPI) {
+  hunk.transformChangeset((changeset) => ({
+    ...changeset,
+    files: [...changeset.files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
+  }));
   hunk.registerPane({
     id: "bottom-files",
     title: "Files",
