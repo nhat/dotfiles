@@ -236,6 +236,7 @@ let g:shfmt_opt="-ci -sr"
 " ale
 let g:ale_lint_on_text_changed = 'never'
 let g:ale_lint_on_enter = 0
+let g:ale_lint_on_save = 0
 let g:ale_sign_error = '✖︎'
 let g:ale_sign_warning = '⚠'
 autocmd InsertLeave,TextChanged * silent! if (&filetype ==# 'json' || &filetype ==# 'xml') | ALELint | endif
