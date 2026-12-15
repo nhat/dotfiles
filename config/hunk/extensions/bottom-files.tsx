@@ -11,6 +11,19 @@ function commonDir(a?: string, b?: string) {
   return pa.slice(0, i).map((s) => `${s}/`).join("");
 }
 
+function layout<T extends { path: string }>(files: readonly T[]) {
+  const groups = files.map((file, i) => {
+    const prev = commonDir(files[i - 1]?.path, file.path);
+    const next = commonDir(file.path, files[i + 1]?.path);
+    return prev.length >= next.length ? prev : next;
+  });
+  return files.map((file, i) => {
+    const dir = groups[i];
+    const grouped = dir !== "" && (groups[i - 1] === dir || groups[i + 1] === dir);
+    return { file, dir, grouped, header: grouped && groups[i - 1] !== dir };
+  });
+}
+
 function status(file: ExtensionPaneProps["files"][number], theme: ExtensionPaneProps["theme"]) {
   if (file.isUntracked) return ["?", theme.fileUntracked];
   if (file.changeType === "new") return ["A", theme.fileNew];
@@ -29,16 +42,7 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
     if (selectedFileId !== null) scrollRef.current?.scrollChildIntoView(`bf-${selectedFileId}`);
   }, [selectedFileId]);
 
-  const groups = files.map((file, i) => {
-    const prev = commonDir(files[i - 1]?.path, file.path);
-    const next = commonDir(file.path, files[i + 1]?.path);
-    return prev.length >= next.length ? prev : next;
-  });
-
-  const rows = files.flatMap((file, i) => {
-    const dir = groups[i];
-    const grouped = dir !== "" && (groups[i - 1] === dir || groups[i + 1] === dir);
-    const header = grouped && groups[i - 1] !== dir;
+  const rows = layout(files).flatMap(({ file, dir, grouped, header }) => {
     const selected = file.id === selectedFileId;
     const bg = selected ? theme.panelAlt : theme.panel;
     const [letter, color] = status(file, theme);
@@ -82,7 +86,8 @@ export default function (hunk: HunkExtensionAPI) {
     id: "bottom-files",
     title: "Files",
     placement: "bottom",
-    height: { preferred: 8, min: 3, max: 15, fraction: 0.25 },
+    height: { preferred: 8, min: 3, max: 15 },
+    preferredSize: ({ files }) => files.length + layout(files).filter((row) => row.header).length,
     replaces: "hunk:files",
     component: BottomFiles,
   });
