@@ -99,6 +99,7 @@ export default function (hunk: HunkExtensionAPI) {
     height: { preferred: 8, min: 3, max: 16 },
     preferredSize: ({ files }) => 1 + files.length + layout(files).filter((row) => row.header).length,
     replaces: "hunk:files",
+    available: ({ files }) => files.length > 1,
     component: BottomFiles,
   });
 }
