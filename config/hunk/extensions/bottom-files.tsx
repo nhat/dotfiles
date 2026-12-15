@@ -44,7 +44,7 @@ function BottomFiles({ files, selectedFileId, theme, actions, width }: Extension
 
   const rows = layout(files).flatMap(({ file, dir, grouped, header }) => {
     const selected = file.id === selectedFileId;
-    const bg = selected ? theme.panelAlt : theme.panel;
+    const bg = selected ? (theme.appearance === "light" ? "#edeeee" : "#3b3f44") : theme.panel;
     const [letter, color] = status(file, theme);
     const lead = `${grouped ? "   " : ""}${letter} `;
     const stats = ` +${file.stats.additions} -${file.stats.deletions} `;
