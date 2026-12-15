@@ -106,6 +106,7 @@ function! s:UpdateSeparatorColor() abort
     if &background ==# 'dark'
         highlight WinSeparator guifg=#474C53 guibg=#282C34
         highlight BufTabLineHidden guifg=#9DA5B4
+        highlight BufTabLineActive gui=NONE guifg=#000000 guibg=#ABB2BF
         if exists('g:neovide')
             highlight Normal guibg=#282C34
         else
