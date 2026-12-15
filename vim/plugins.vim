@@ -23,7 +23,7 @@ Plug 'chrisbra/matchit'
 Plug 'justinmk/vim-sneak'
 Plug 'mechatroner/rainbow_csv'
 Plug 'godlygeek/tabular', { 'on': 'Tabularize' }
-Plug 'preservim/vim-markdown', { 'for': 'markdown' }
+Plug 'MeanderingProgrammer/render-markdown.nvim'
 Plug 'windwp/nvim-autopairs'
 Plug 'karb94/neoscroll.nvim'
 Plug 'bronson/vim-trailing-whitespace'
@@ -283,9 +283,6 @@ let g:lightline = {
     \ 'subseparator': { 'left': '', 'right': '' }
     \ }
 
-" vim-markdown
-let g:vim_markdown_folding_disabled = 1
-
 " remove undo files which have not been modified for 30 days
 function! Tmpwatch(path, days)
     let l:path = expand(a:path)
@@ -411,6 +408,7 @@ endfunction
 
 lua << EOF
 require("nvim-autopairs").setup {}
+require("render-markdown").setup {}
 local neoscroll = require("neoscroll")
 neoscroll.setup {}
 
