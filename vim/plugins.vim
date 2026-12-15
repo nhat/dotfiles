@@ -428,9 +428,6 @@ require("render-markdown").setup {
   pipe_table = { style = "normal" },
   link = { enabled = false },
 }
-local inline_hl = vim.treesitter.query.get_files("markdown_inline", "highlights")[1]
-local inline_src = table.concat(vim.fn.readfile(inline_hl), "\n")
-vim.treesitter.query.set("markdown_inline", "highlights", (inline_src:gsub("%(emphasis_delimiter%)", "", 1)))
 local function markdown_headings()
   for level, src in ipairs({ "Function", "Statement", "Type", "String", "Keyword", "Keyword" }) do
     local fg = vim.api.nvim_get_hl(0, { name = src, link = false }).fg
