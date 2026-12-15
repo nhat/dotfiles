@@ -1,86 +1,76 @@
-if !has('timers') || !exists('*win_gettype') || !exists('*state')
+if !has('timers') || !exists('*win_gettype') || !exists('*state') || !exists('##SafeState')
   finish
 endif
 
 let s:ratio = 0.618
 let s:flag = expand('~/.config/rex/golden_ratio.disabled')
 let s:excluded_filetypes = ['fugitive', 'qf', 'help', 'oil', 'fzf']
-let s:retries = 20
-let s:timer = get(s:, 'timer', -1)
+let s:pending = get(s:, 'pending', 0)
 
 function! s:Eligible(winid) abort
-  if win_gettype(a:winid) !=# ''
-    return 0
-  endif
   let l:buf = winbufnr(a:winid)
-  return getbufvar(l:buf, '&buftype') ==# ''
+  return win_gettype(a:winid) ==# ''
+        \ && getbufvar(l:buf, '&buftype') ==# ''
         \ && bufname(l:buf) !~# '^oil://'
         \ && index(s:excluded_filetypes, getbufvar(l:buf, '&filetype')) < 0
 endfunction
 
-function! s:Tiled() abort
-  return filter(gettabinfo(tabpagenr())[0].windows, {_, id -> win_gettype(id) !=# 'popup'})
-endfunction
-
-function! s:SliceTotal(winid, axis) abort
-  let [l:row, l:col] = win_screenpos(a:winid)
-  let l:total = 0
-  for l:id in s:Tiled()
-    let [l:r, l:c] = win_screenpos(l:id)
-    if a:axis ==# 'width' && l:r <= l:row && l:row < l:r + winheight(l:id) + 1
-      let l:total += winwidth(l:id)
-    elseif a:axis ==# 'height' && l:c <= l:col && l:col < l:c + winwidth(l:id)
-      let l:total += winheight(l:id)
+function! s:SplitAxes(node, winid) abort
+  if a:node[0] ==# 'leaf'
+    return a:node[1] == a:winid ? {} : v:null
+  endif
+  for l:child in a:node[1]
+    let l:axes = s:SplitAxes(l:child, a:winid)
+    if type(l:axes) == v:t_dict
+      let l:axes[a:node[0]] = 1
+      return l:axes
     endif
   endfor
-  return l:total
+  return v:null
 endfunction
 
-function! s:ExcludedSizes() abort
-  return map(filter(s:Tiled(), {_, id -> !s:Eligible(id)}),
-        \ {_, id -> [id, winwidth(id), winheight(id)]})
+function! s:TextRows() abort
+  let l:tabline = &showtabline == 2 || (&showtabline == 1 && tabpagenr('$') > 1)
+  let l:rows = &lines - &cmdheight - l:tabline - (&laststatus == 3)
+  let l:statusline = &laststatus == 2 || (&laststatus == 1 && winnr('$') > 1)
+  return float2nr(l:rows * s:ratio) - l:statusline
 endfunction
 
-function! s:Resize(winid, axis) abort
-  let l:target = max([1, float2nr(s:SliceTotal(a:winid, a:axis) * s:ratio)])
-  let l:restore = winrestcmd()
-  let l:before = s:ExcludedSizes()
-  execute (a:axis ==# 'width' ? 'vertical resize' : 'resize') l:target
-  if s:ExcludedSizes() != l:before
-    execute l:restore
-  endif
-endfunction
-
-function! s:Apply(retries) abort
-  let s:timer = -1
-  if state('x') !=# '' && a:retries > 0
-    call s:Schedule(a:retries - 1)
+function! s:Apply() abort
+  if !s:pending || state('x') !=# ''
     return
   endif
+  let s:pending = 0
   let l:winid = win_getid()
   if !empty(getftype(s:flag)) || !s:Eligible(l:winid)
     return
   endif
+  let l:tiled = filter(gettabinfo(tabpagenr())[0].windows, {_, id -> win_gettype(id) !=# 'popup'})
+  if len(filter(copy(l:tiled), {_, id -> !s:Eligible(id)})) > 0
+    return
+  endif
+  let l:axes = s:SplitAxes(winlayout(), l:winid)
+  if type(l:axes) != v:t_dict
+    return
+  endif
   try
-    if winnr('h') != winnr() || winnr('l') != winnr()
-      call s:Resize(l:winid, 'width')
+    if has_key(l:axes, 'row')
+      execute 'vertical resize' max([1, float2nr(&columns * s:ratio)])
     endif
-    if winnr('k') != winnr() || winnr('j') != winnr()
-      call s:Resize(l:winid, 'height')
+    if has_key(l:axes, 'col')
+      execute 'resize' max([1, s:TextRows()])
     endif
   catch /^Vim\%((\a\+)\)\=:E\%(11\|523\|565\):/
   endtry
 endfunction
 
-function! s:Schedule(...) abort
-  if s:timer != -1
-    call timer_stop(s:timer)
-  endif
-  let l:retries = a:0 ? a:1 : s:retries
-  let s:timer = timer_start(a:0 ? 10 : 0, {-> s:Apply(l:retries)})
+function! s:Request() abort
+  let s:pending = 1
+  call timer_start(0, {-> s:Apply()})
 endfunction
 
 augroup GoldenRatio
   autocmd!
-  autocmd WinEnter,VimResized * call s:Schedule()
+  autocmd WinEnter,VimResized * call s:Request()
+  autocmd SafeState * call s:Apply()
 augroup END
