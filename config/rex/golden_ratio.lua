@@ -9,7 +9,7 @@ local MAXIMUM_RATIO = 0.95
 local MINIMUM_DELTA = 0.02
 local DEBOUNCE_SECONDS = 0.12
 local DISABLED_FLAG = (os.getenv("HOME") or "") .. "/.config/rex/golden_ratio.disabled"
-local EXCLUDED_LABELS = { "^fleet$", "^Board$", "^rexdiff$", "^hunk%-" }
+local EXCLUDED_LABELS = { "^Board$", "^rexdiff$", "^hunk%-" }
 
 local function is_disabled()
   local file = io.open(DISABLED_FLAG, "r")
@@ -273,7 +273,7 @@ local function run_tests()
   assert(#make_plan(mixed, "missing") == 0)
   assert(#make_plan(pane("alone"), "alone") == 0)
 
-  local labels = { left = "fleet", top = "shell", bottom = "hunk-pr-1" }
+  local labels = { left = "Board", top = "shell", bottom = "hunk-pr-1" }
   local function excluded(block_id)
     return label_excluded(labels[block_id])
   end
@@ -285,14 +285,15 @@ local function run_tests()
   assert(#partial_plan == 1, "only the split without an excluded sibling")
   assert(partial_plan[1].direction == "horizontal")
 
-  local nested_labels = { a = "fleet" }
+  local nested_labels = { a = "Board" }
   local nested_skip = assert(make_plan(nested, "b", function(block_id)
     return label_excluded(nested_labels[block_id])
   end))
-  assert(#nested_skip == 1, "outer split next to fleet is skipped")
+  assert(#nested_skip == 1, "outer split next to Board is skipped")
   close(nested_skip[1].ratio, GOLDEN_RATIO)
   assert(label_excluded("Board") and label_excluded("rexdiff"))
   assert(not label_excluded("shell") and not label_excluded(nil))
+  assert(not label_excluded("fleet"))
   print("golden_ratio.lua: tests passed")
 end
 

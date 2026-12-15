@@ -19,8 +19,8 @@ end
 
 rex.action{
   name = "assistant_fleet_toggle",
-  title = "Toggle assistant fleet view",
-  description = "Show the assistant board tree in a right split, or close it",
+  title = "Toggle assistant fleet view (deprecated)",
+  description = "Deprecated, no longer used. Show the assistant board tree in a right split, or close it",
   category = "assistant",
   keywords = "assistant fleet board mechanic workers",
   run = function(ctx)
