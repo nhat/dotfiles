@@ -3,6 +3,7 @@
 set clipboard=unnamed
 set number                             " show line numbers
 set cursorline                         " highlight current line
+set guicursor+=a:blinkwait700-blinkoff400-blinkon250
 set laststatus=2                       " last window always has a statusline
 set hlsearch                           " highlight searched phrases
 set ignorecase                         " make searches case-insensitive
