@@ -173,6 +173,8 @@ if exists("g:neovide")
     let g:neovide_cursor_animation_length = 0.05
     let g:neovide_cursor_trail_size = 0.5
     set guicursor+=a:Cursor
+    set guicursor+=a:blinkwait700-blinkon500-blinkoff500
+    let g:neovide_cursor_smooth_blink = v:true
 
     let g:neovide_input_macos_option_key_is_meta = 'only_left'
     let g:neovide_proxy_icon = v:true
